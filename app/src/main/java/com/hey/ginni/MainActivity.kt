@@ -1,3 +1,4 @@
+
 package com.hey.ginni
 
 import android.app.Activity
@@ -6,6 +7,7 @@ import android.content.Intent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import android.view.Gravity
 import android.graphics.Color
 import android.view.ViewGroup
@@ -21,27 +23,44 @@ class MainActivity : Activity() {
         layout.setPadding(30, 30, 30, 30)
         layout.setBackgroundColor(Color.rgb(15, 18, 28))
 
-        val title = TextView(this)
-        title.text = "HEY GINNI"
-        title.textSize = 32f
-        title.setTextColor(Color.WHITE)
-        title.gravity = Gravity.CENTER
+        val title = TextView(this).apply {
+            text = "HEY GINNI"
+            textSize = 32f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        }
 
-        val subtitle = TextView(this)
-        subtitle.text = "Your Personal Voice Assistant"
-        subtitle.textSize = 16f
-        subtitle.setTextColor(Color.LTGRAY)
-        subtitle.gravity = Gravity.CENTER
+        val subtitle = TextView(this).apply {
+            text = "Your Personal Voice Assistant"
+            textSize = 16f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+        }
 
-        val button = Button(this)
-        button.text = "ACTIVATE GINNI"
+        val button = Button(this).apply {
+            text = "ACTIVATE GINNI"
+            setOnClickListener {
+                try {
+                    val intent = packageManager
+                        .getLaunchIntentForPackage("com.openai.chatgpt")
 
-        button.setOnClickListener {
-            val intent = packageManager
-                .getLaunchIntentForPackage("com.openai.chatgpt")
-
-            if (intent != null) {
-                startActivity(intent)
+                    if (intent != null) {
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                    } else {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "ChatGPT app not found. Please install it.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Error: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
 
